@@ -1,0 +1,15 @@
+# weise.uk hinter dem Traefik-Projekt aus Hostingers Docker Manager.
+# Benoetigte Variable: DOMAIN
+services:
+  web:
+    image: ghcr.io/aarweise98/weise-uk:latest
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${DOMAIN}`) || Host(`www.${DOMAIN}`)
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=websecure
+      - traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=letsencrypt
+      - traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=8080
